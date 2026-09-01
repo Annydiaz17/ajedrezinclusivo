@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum GameStatus {
+  ACTIVE
+  FINISHED
+  ABANDONED
+}
+
+enum PlayerColor {
+  WHITE
+  BLACK
+}
+
+enum GameDifficulty {
+  BEGINNER
+  EASY
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum GameResult {
+  WHITE_WIN
+  BLACK_WIN
+  DRAW
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  accessibilitySettings AccessibilitySettings?
+  games                 Game[]
+  lessonProgress        UserLessonProgress[]
+}
+
+model AccessibilitySettings {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  textScale    String  @default("normal")
+  highContrast Boolean @default(false)
+  voiceEnabled Boolean @default(false)
+  voiceSpeed   String  @default("normal")
+  confirmMoves Boolean @default(true)
+  voiceVolume  Int     @default(80)
+  voicePitch   String  @default("normal")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Game {
+  id          String         @id @default(uuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      GameStatus     @default(ACTIVE)
+  playerColor PlayerColor
+  difficulty  GameDifficulty
+  result      GameResult?
+  initialFen  String
+  currentFen  String
+  finalFen    String?
+  moveCount   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  startedAt   DateTime       @default(now())
+  finishedAt  DateTime?
+
+  moves Move[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model Move {
+  id            String      @id @default(uuid())
+  gameId        String
+  game          Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  ply           Int
+  moveNumber    Int
+  color         PlayerColor
+  from          String
+  to            String
+  san           String
+  uci           String
+  fenAfter      String
+  capturedPiece String?
+  promotion     String?
+  isCheck       Boolean?
+  isCheckmate   Boolean?
+  createdAt     DateTime    @default(now())
+
+  @@unique([gameId, ply])
+  @@index([gameId])
+}
+
+enum LearningLevel {
+  BEGINNER
+  ELEMENTARY
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum LessonStepType {
+  TEXT
+  EXPLANATION
+  POSITION
+  EXERCISE
+  QUIZ
+}
+
+enum LessonProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Lesson {
+  id               String        @id @default(uuid())
+  slug             String        @unique
+  title            String
+  description      String
+  level            LearningLevel
+  order            Int
+  estimatedMinutes Int
+  isPublished      Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  steps    LessonStep[]
+  progress UserLessonProgress[]
+
+  @@index([level, order])
+  @@index([isPublished])
+}
+
+model LessonStep {
+  id           String         @id @default(uuid())
+  lessonId     String
+  lesson       Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order        Int
+  type         LessonStepType
+  title        String
+  instruction  String
+  content      String
+  positionFen  String?
+  expectedFrom String?
+  expectedTo   String?
+  explanation  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  attempts ExerciseAttempt[]
+
+  @@unique([lessonId, order])
+  @@index([lessonId])
+}
+
+model UserLessonProgress {
+  id                 String               @id @default(uuid())
+  userId             String
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId           String
+  lesson             Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status             LessonProgressStatus @default(IN_PROGRESS)
+  currentStep        Int                  @default(0)
+  completedSteps     Int                  @default(0)
+  correctExercises   Int                  @default(0)
+  incorrectExercises Int                  @default(0)
+  startedAt          DateTime             @default(now())
+  completedAt        DateTime?
+  updatedAt          DateTime             @updatedAt
+
+  attempts ExerciseAttempt[]
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model ExerciseAttempt {
+  id            String             @id @default(uuid())
+  progressId    String
+  progress      UserLessonProgress @relation(fields: [progressId], references: [id], onDelete: Cascade)
+  stepId        String
+  step          LessonStep         @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  isCorrect     Boolean
+  attemptedFrom String
+  attemptedTo   String
+  createdAt     DateTime           @default(now())
+
+  @@index([progressId])
+  @@index([stepId])
+}
+
+// Entidades previstas para fases posteriores (no se migran ahora):
+// TutorConversation, TutorMessage

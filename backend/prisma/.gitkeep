@@ -1,0 +1,2 @@
+# Prisma se configurará en una fase posterior (PostgreSQL).
+# Este directorio queda reservado para schema.prisma y migraciones.
