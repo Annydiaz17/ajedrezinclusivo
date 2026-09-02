@@ -117,29 +117,11 @@ flutter run --dart-define=API_URL=http://192.168.x.x:3001
 
 Cuando exista un backend público, el mismo mecanismo servirá para release:
 
-```text
-flutter build apk --release --dart-define=API_URL=https://URL-REAL
+```bash
+flutter build apk --release --dart-define=API_URL=https://skaqe-api.onrender.com
 ```
 
-No hay `URL-REAL` configurada en este repositorio.
-
-## 9. Render
-
-El build de Render usa `NODE_ENV=production`, así que TypeScript, Prisma CLI y `@types/express` van en `dependencies` (no solo en `devDependencies`).
-
-Build Command:
-
-```text
-npm install && npx prisma generate && npx prisma migrate deploy && npm run build
-```
-
-Start Command:
-
-```text
-npm start
-```
-
-Root Directory: `backend`. No definas `PORT`; Render lo asigna.
+Backend de producción actual: `https://skaqe-api.onrender.com` (Render). El plan Free puede dormir el servicio; el primer request tarda más.
 
 ## 8. Tests
 

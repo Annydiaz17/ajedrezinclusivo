@@ -2,6 +2,8 @@
 
 Instalación y ejecución local: [`SETUP.md`](SETUP.md).
 
+**Paquete de entrega académica** (SRS, UML, ER, UI/UX, pruebas, manuales): [`entrega/00-indice.md`](entrega/00-indice.md).
+
 Documentación del prototipo académico:
 
 **Diseño de un sistema accesible de ajedrez basado en Inteligencia Artificial para personas con discapacidad visual.**

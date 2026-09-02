@@ -4,7 +4,9 @@ Aplicación móvil de **ajedrez inclusivo** para personas con discapacidad visua
 
 El producto es una app Flutter (Android / iOS) que habla con una API Express. El tablero, Stockfish y el TTS viven en el dispositivo. El backend guarda cuentas, partidas, aprendizaje y estadísticas.
 
-**No hay backend de producción publicado en este repositorio.** El API que se describe abajo es solo para desarrollo local.
+**Backend de producción (Render):** `https://skaqe-api.onrender.com`
+
+El plan Free puede dormir el servicio; el primer request tarda más. El API local `http://localhost:3001` sigue siendo solo para desarrollo.
 
 ## Tecnologías
 
