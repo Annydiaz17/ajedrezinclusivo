@@ -123,6 +123,24 @@ flutter build apk --release --dart-define=API_URL=https://URL-REAL
 
 No hay `URL-REAL` configurada en este repositorio.
 
+## 9. Render
+
+El build de Render usa `NODE_ENV=production`, así que TypeScript, Prisma CLI y `@types/express` van en `dependencies` (no solo en `devDependencies`).
+
+Build Command:
+
+```text
+npm install && npx prisma generate && npx prisma migrate deploy && npm run build
+```
+
+Start Command:
+
+```text
+npm start
+```
+
+Root Directory: `backend`. No definas `PORT`; Render lo asigna.
+
 ## 8. Tests
 
 Backend:
